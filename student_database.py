@@ -33,6 +33,86 @@ CREATE TABLE IF NOT EXISTS Students (
 # Save database changes
 connection.commit()
 
+#Read information
+def read_student():
+    try:
+        student_id = int(input("Enter student ID: "))
+
+        cursor.execute("SELECT * FROM students WHERE StudentID = ?", (student_id,))
+
+        student = cursor.fetchone()
+
+        if student:
+            print(student)
+        else:
+            print("Student not found")
+
+    except ValueError:
+        print("Please enter integers for student ID.")
+
+def add_student():
+    student_id = int(input("Enter student id: "))
+    age = int(input("Enter age: "))
+    grade_level = input("Enter grade level: ")
+    gpa = float(input("Enter GPA: "))
+    major_id = int(input("Enter major ID: "))
+    credits_earned = int(input("Enter credits earned: "))
+    enrollment_status = input("Enter enrollment status: ")
+
+    cursor.execute(("""
+        INSERT INTO Students
+        (StudentID, Age, GradeLevel, GPA, MajorID, CreditsEarned, EnrollmentStatus)
+        Values (?, ?, ?, ?, ?, ?, ?)
+    """), (student_id, age,grade_level, gpa, major_id, credits_earned, enrollment_status))
+
+    connection.commit()
+
+    print("Student added")
+
+def update_student():
+    student_id = int(input("Enter student id: "))
+
+    age = int(input("Enter age: "))
+    grade_level = input("Enter grade level: ")
+    gpa = float(input("Enter GPA: "))
+    major_id = int(input("Enter major id: "))
+    credits_earned = int(input("Enter credits earned: "))
+    enrollment_status = input("Enter enrollment status: ")
+
+    cursor.execute("""
+        UPDATE Students
+        SET age = ?, GradeLevel = ?, gpa = ?, majorId = ?, CreditsEarned = ?, enrollmentStatus = ?
+        WHERE StudentID = ?
+    """, (age, grade_level, gpa, major_id, credits_earned, enrollment_status, student_id))
+
+    connection.commit()
+
+    if cursor.rowcount > 0:
+        print("Student updated successfully")
+    else:
+        print("Student not updated")
+
+def delete_student():
+    student_id = int(input("Enter student id: "))
+
+    cursor.execute("SELECT * FROM students WHERE StudentID = ?", (student_id,))
+
+    student = cursor.fetchone()
+
+    if student:
+        cursor.execute("DELETE FROM students WHERE StudentID = ?", (student_id,))
+
+        connection.commit()
+        print("Student deleted")
+    else:
+        print("Student not found")
+
+def display_all_students():
+    for row in cursor.execute('SELECT * FROM students'):
+        print(row)
+
+
+
 # Main menu
 choice = ""
 
@@ -52,19 +132,19 @@ while choice != "6":
     choice = input("Enter your choice: ")
 
     if choice == "1":
-        print("Add Student selected.")
+        add_student()
 
     elif choice == "2":
-        print("Search for Student selected.")
+        read_student()
 
     elif choice == "3":
-        print("Update Student selected.")
+        update_student()
 
     elif choice == "4":
-        print("Delete Student selected.")
+        delete_student()
 
     elif choice == "5":
-        print("Display All Students selected.")
+        display_all_students()
 
     elif choice == "6":
         print("Closing Student Database...")
