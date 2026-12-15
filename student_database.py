@@ -30,6 +30,21 @@ CREATE TABLE IF NOT EXISTS Students (
 )
 """)
 
+#Add available majors to database
+majors = [
+    (1, "Computer Science"),
+    (2, "Business"),
+    (3, "Biology"),
+    (4, "Engineering"),
+    (5, "Mathematics"),
+    (6, "Psychology")
+]
+
+cursor.executemany("""
+    INSERT OR IGNORE INTO Majors (MajorID, MajorName)
+    VALUES (?, ?)
+""", majors)
+
 # Save database changes
 connection.commit()
 
@@ -51,11 +66,17 @@ def read_student():
         print("Please enter integers for student ID.")
 
 def add_student():
+        
+        
     try:
         student_id = int(input("Enter student id: "))
         age = int(input("Enter age: "))
         grade_level = input("Enter grade level: ")
         gpa = float(input("Enter GPA: "))
+        print("\nWhat is the student's major?")
+        for major in majors:
+            print(major[0], "-", major[1])
+
         major_id = int(input("Enter major ID: "))
         credits_earned = int(input("Enter credits earned: "))
         enrollment_status = input("Enter enrollment status: ")
@@ -67,6 +88,9 @@ def add_student():
         """), (student_id, age,grade_level, gpa, major_id, credits_earned, enrollment_status))
 
         connection.commit()
+
+    except sqlite3.IntegrityError:
+        print("Database error: Duplicate Student ID or invalid Major ID.")
 
         print("Student added")
     except ValueError:
